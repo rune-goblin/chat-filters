@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
-import { MODULE_ID, expect, test } from './fixtures/foundry-clients';
+import { expect, moduleId, test } from 'foundry-test';
+
+const MODULE_ID = moduleId();
 
 const ACTOR = '__e2e_burning';
 const RECOVER = 'button[data-action="recoverPersistentDamage"]';

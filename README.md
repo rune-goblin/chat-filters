@@ -99,7 +99,7 @@ npm run dev        # HMR dev server (Vite reverse-proxies Foundry)
 npm run watch      # vite build --watch (rebuild dist/ on save, no HMR)
 npm run check      # svelte-check + tsc --noEmit
 npm test           # vitest unit specs (zero-setup; the CI tier)
-npm run test:e2e   # Playwright vs. a real headless Foundry (opt-in — see src/tests/e2e/README.md)
+npm run test:e2e   # Playwright vs. a real headless Foundry (opt-in; see CI below)
 npm run deploy     # build + copy a clean, self-contained module into Foundry
 ```
 
@@ -164,7 +164,11 @@ Picking it up as you build:
   "typechecks + whatever tests exist," not "tested."
 - **e2e is intentionally excluded.** `npm run test:e2e` drives a real headless Foundry, which
   needs a licensed install and a migration-current world the runner doesn't have. Run it
-  locally — see [`src/tests/e2e/README.md`](src/tests/e2e/README.md).
+  locally: build the shared world once with `npx foundry-test create-world`, then
+  `npm run test:e2e`. The PF2e adapter specs skip there; build `pf2e-test` with
+  `npx foundry-test create-world --system pf2e` and run
+  `TEST_WORLD=pf2e-test TEST_SYSTEM=pf2e npm run test:e2e` for them. The harness is the
+  `foundry-test` package; its `foundry-testing` skill has the details.
 - **Want coverage reporting/gating?** Add a `test:coverage` script (and, for a step-summary,
   a `scripts/coverage-summary.ts`), then append the step to `ci.yml`. It's left out here so the
   workflow stays generic — CI shouldn't fail on a coverage threshold a fresh module can't meet.

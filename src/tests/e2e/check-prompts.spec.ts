@@ -1,5 +1,7 @@
-import type { BrowserContext, Page } from '@playwright/test';
-import { MODULE_ID, expect, joinAs, newFoundryContext, test, waitForModuleActive } from './fixtures/foundry-clients';
+import type { Page } from '@playwright/test';
+import { expect, moduleId, test } from 'foundry-test';
+
+const MODULE_ID = moduleId();
 
 const NAME = '__e2e_prompted';
 // No other card in the world asks for a roll against this DC.
@@ -194,27 +196,7 @@ test.describe('with pf2e-toolbelt', () => {
 });
 
 test.describe('as a player', () => {
-  let playerId: string;
-  let playerContext: BrowserContext;
-  let playerPage: Page;
-
-  test.beforeEach(async ({ gmPage, browser }) => {
-    playerId = await gmPage.evaluate(async () => {
-      const name = `__e2e_player_${foundry.utils.randomID(6)}`;
-      return (await foundry.documents.User.create({ name, role: CONST.USER_ROLES.PLAYER })).id;
-    });
-    playerContext = await newFoundryContext(browser);
-    playerPage = await playerContext.newPage();
-    await joinAs(playerPage, playerId);
-    await waitForModuleActive(playerPage);
-  });
-
-  test.afterEach(async ({ gmPage }) => {
-    await playerContext?.close();
-    await gmPage.evaluate((id) => foundry.documents.User.deleteDocuments([id]), playerId);
-  });
-
-  test('the prompt filter is there and the awaiting filter is the GM’s alone', async ({ gmPage }) => {
+  test('the prompt filter is there and the awaiting filter is the GM’s alone', async ({ gmPage, playerPage }) => {
     await expect.poll(() => facetsOf(playerPage, seeded!.prompt)).toMatchObject({ 'pf2e.prompt': ['reflex'] });
     expect((await facetsOf(playerPage, seeded!.prompt))?.['pf2e.awaiting']).toBeUndefined();
     await expect.poll(() => facetsOf(gmPage, seeded!.prompt)).toMatchObject({ 'pf2e.awaiting': ['reflex'] });

@@ -5,7 +5,8 @@ A Foundry VTT v14 module that lets GMs and players search and filter the chat lo
 it registers no packs. `module.json` is the manifest. Architecture: README "Layout".
 
 **The Foundry API, compendium packs, Svelte-in-ApplicationV2, the Vite build, and
-multi-client sync live in the project's `foundry-module` skill** — consult it for any of
+multi-client sync live in the `foundry-module` skill** (the `foundry` plugin from
+`rune-goblin/foundry-test`, enabled in `.claude/settings.json`) — consult it for any of
 those (it loads on demand, so this file stays lean). Here: only the hard rules and
 what's specific to this repo.
 
@@ -42,9 +43,11 @@ Code style: global `~/.claude/CLAUDE.md` — comment only the non-obvious *why*.
 - **Test (verification loop):** `npm test` — vitest unit specs (zero-setup, the CI tier:
   `.github/workflows/ci.yml` runs `check` + `npm test` on every push to `main` and every PR,
   needs no secrets or Foundry install). `npm run test:e2e` — Playwright against a real headless
-  Foundry (opt-in; needs a licensed Foundry + a migration-current world, so it's excluded
-  from CI). Tiers, commands, preconditions, the check-harness-health discipline, and spec
-  conventions live in the skill's `references/testing.md`.
+  Foundry through the `foundry-test` package (opt-in; needs a licensed Foundry and the shared
+  world from `npx foundry-test create-world`, so it's excluded from CI). Most specs cover the PF2e
+  adapter and skip outside PF2e: run them with `TEST_WORLD=pf2e-test TEST_SYSTEM=pf2e` after
+  `npx foundry-test create-world --system pf2e`. Tiers, commands, preconditions, the
+  check-harness-health discipline, and spec conventions live in the `foundry-testing` skill.
 - **Two ways the module lands in Foundry** (both put it at `modules/<id>/`):
   - `npm run setup` (dev) — a **real** module dir whose entries (`module.json`, `dist`, `lang`,
     `packs`, `assets`) symlink back to the repo, so edits + Vite HMR are live. NOT a whole-repo
